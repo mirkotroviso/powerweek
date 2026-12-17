@@ -77,6 +77,7 @@ section.passo { padding: 38px 0 0; scroll-margin-top: 6px; }
 .prezzo .tot small { font-size: 19px; letter-spacing: .04em; }
 .prezzo .risp { margin-top: 6px; font-weight: 700; font-size: 15px; color: var(--c); }
 .prezzo .dopo { margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+.btn.dopo-corso { margin-top: 22px; }
 .moduli { border-top: 1px solid var(--line); }
 .moduli summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 58px; padding: 12px; font-weight: 700; font-size: 15px; letter-spacing: .1em; color: var(--c); }
 .moduli summary::-webkit-details-marker { display: none; }
@@ -162,6 +163,7 @@ body.finito .scaduto { display: block; }
       </div>
       <details class="moduli"><summary>LEGGI I MODULI</summary><ul id="s-moduli"></ul></details>
     </div>
+    <a class="btn neon dopo-corso" id="cta-corso" href="#acconto"><span class="tx-notte">Sì, blocco il mio prezzo</span></a>
   </section>
 
   <section class="passo solo-aperto" id="acconto">
@@ -270,7 +272,7 @@ const oss = new IntersectionObserver(es => {
   es.forEach(e => e.isIntersecting ? visti.add(e.target) : visti.delete(e.target));
   fisso.classList.toggle("via", visti.size > 0);
 });
-[document.querySelector(".hero"), $("acconto"), $("ricevuta")].forEach(e => oss.observe(e));
+[document.querySelector(".hero"), $("cta-corso"), $("acconto"), $("ricevuta")].forEach(e => oss.observe(e));
 </script>
 </body>
 </html>
