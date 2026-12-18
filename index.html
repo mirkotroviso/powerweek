@@ -89,8 +89,9 @@ section.passo { padding: 38px 0 0; scroll-margin-top: 6px; }
 .moduli .legenda span::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--y); }
 .a2 { --y: #7a5af8; --yr: 122, 90, 248; }
 .a3 { --y: #ee6a2c; --yr: 238, 106, 44; }
-.moduli li.a2, .moduli li.a3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 10px 12px; border: 1px solid rgba(var(--yr), .28); border-radius: 12px; background-image: linear-gradient(90deg, rgba(var(--yr), .17), rgba(var(--yr), .04)); }
-.moduli li.a2::before, .moduli li.a3::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--y); }
+.a1 { --y: #e5484d; --yr: 229, 72, 77; }
+.moduli li.a1, .moduli li.a2, .moduli li.a3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 10px 12px; border: 1px solid rgba(var(--yr), .28); border-radius: 12px; background-image: linear-gradient(90deg, rgba(var(--yr), .17), rgba(var(--yr), .04)); }
+.moduli li.a1::before, .moduli li.a2::before, .moduli li.a3::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--y); }
 .moduli li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; line-height: 1.3; }
 
 /* acconto */
@@ -168,7 +169,7 @@ body.finito .scaduto { display: block; }
         <div class="risp" id="s-risp"></div>
         <p class="dopo" id="s-dopo"></p>
       </div>
-      <details class="moduli"><summary>LEGGI I MODULI</summary><div class="legenda" id="s-legenda"><span class="a2">Secondo anno</span><span class="a3">Terzo anno</span></div><ul id="s-moduli"></ul></details>
+      <details class="moduli"><summary>LEGGI I MODULI</summary><div class="legenda" id="s-legenda"></div><ul id="s-moduli"></ul></details>
     </div>
     <a class="btn neon dopo-corso" id="cta-corso" href="#acconto"><span class="tx-notte">Sì, blocco il mio prezzo</span></a>
   </section>
@@ -241,8 +242,10 @@ function scegli(x) {
   $("s-prezzo").textContent = p.prezzo;
   $("s-risp").textContent = p.risp;
   $("s-dopo").textContent = "con l'acconto dopo lunedì 21 alle 16:00: " + p.listino + " + IVA";
-  $("s-moduli").innerHTML = p.moduli.map(m => `<li${p.anni ? ` class="${TERZO.has(m) ? "a3" : "a2"}"` : ""}>${esc(m)}</li>`).join("");
-  $("s-legenda").style.display = p.anni ? "" : "none";
+  const COMUNI = new Set([...P.fs.moduli, ...P.rehab.moduli]);
+  const cl = m => p.anni ? (TERZO.has(m) ? "a3" : "a2") : (COMUNI.has(m) ? "a1" : "");
+  $("s-moduli").innerHTML = p.moduli.map(m => `<li${cl(m) ? ` class="${cl(m)}"` : ""}>${esc(m)}</li>`).join("");
+  $("s-legenda").innerHTML = p.anni ? '<span class="a2">Secondo anno</span><span class="a3">Terzo anno</span>' : '<span class="a1">In comune con le specializzazioni tecniche</span>';
   causale();
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => scegli(t.dataset.k)));
