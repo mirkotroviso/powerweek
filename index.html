@@ -84,6 +84,13 @@ section.passo { padding: 38px 0 0; scroll-margin-top: 6px; }
 .moduli summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
 .moduli[open] summary::after { transform: translateY(2px) rotate(225deg); }
 .moduli ul { list-style: none; padding: 0 20px 14px; }
+.moduli .legenda { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0 20px 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.moduli .legenda span { display: inline-flex; align-items: center; gap: 8px; }
+.moduli .legenda span::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--y); }
+.a2 { --y: #7a5af8; --yr: 122, 90, 248; }
+.a3 { --y: #ee6a2c; --yr: 238, 106, 44; }
+.moduli li.a2, .moduli li.a3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 10px 12px; border: 1px solid rgba(var(--yr), .28); border-radius: 12px; background-image: linear-gradient(90deg, rgba(var(--yr), .17), rgba(var(--yr), .04)); }
+.moduli li.a2::before, .moduli li.a3::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--y); }
 .moduli li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; line-height: 1.3; }
 
 /* acconto */
@@ -161,7 +168,7 @@ body.finito .scaduto { display: block; }
         <div class="risp" id="s-risp"></div>
         <p class="dopo" id="s-dopo"></p>
       </div>
-      <details class="moduli"><summary>LEGGI I MODULI</summary><ul id="s-moduli"></ul></details>
+      <details class="moduli"><summary>LEGGI I MODULI</summary><div class="legenda" id="s-legenda"><span class="a2">Secondo anno</span><span class="a3">Terzo anno</span></div><ul id="s-moduli"></ul></details>
     </div>
     <a class="btn neon dopo-corso" id="cta-corso" href="#acconto"><span class="tx-notte">Sì, blocco il mio prezzo</span></a>
   </section>
@@ -208,9 +215,10 @@ body.finito .scaduto { display: block; }
 <div class="fisso via" id="fisso"><a class="btn neon" href="#acconto"><span class="tx-notte">Sì, blocco il mio prezzo</span></a></div>
 
 <script>
+const TERZO = new Set(["Profilazione 3.0", "Programmazione 3.0", "Metodi e variabili 3.0", "Riprogrammazione cognitiva", "Modello di sintesi sportivo", "Rehab fisiopatologico", "Rehab muscoloscheletrico", "SVL integrato"]);
 const P = {
-  fs: {"nome": "Responsabile Fitness & Sport", "durata": "circa 12 weekend, in 18 mesi al massimo", "listino": "4.400 €", "prezzo": "2.800 €", "risp": "1.600 € in meno", "moduli": ["Leadership e comunicazione", "Vendita emotiva", "Educazione finanziaria", "Modelli cognitivi 2.0", "Didattica generale 2.0", "Profilazione 2.0", "Metodi e variabili 2.0", "Programmazione 2.0", "Group training", "SVL attività quotidiana", "SVL stress system", "Mismatch 2.0", "Marketing 1.0", "Corso collaboratore", "Corso responsabile", "Gestione delle risorse umane", "Profilazione 3.0", "Modello di sintesi sportivo", "Programmazione 3.0", "Metodi e variabili 3.0", "Biomeccanica dell'allenamento", "SVL integrato"]},
-  rehab: {"nome": "Responsabile Rehab", "durata": "circa 12 weekend, in 18 mesi al massimo", "listino": "4.400 €", "prezzo": "2.800 €", "risp": "1.600 € in meno", "moduli": ["Leadership e comunicazione", "Vendita emotiva", "Educazione finanziaria", "Modelli cognitivi 2.0", "Didattica generale 2.0", "Profilazione 2.0", "Metodi e variabili 2.0", "Programmazione 2.0", "Group training", "SVL attività quotidiana", "SVL stress system", "Mismatch 2.0", "Marketing 1.0", "Corso collaboratore", "Corso responsabile", "Gestione delle risorse umane", "Programmazione 3.0", "Metodi e variabili 3.0", "Biomeccanica dell'allenamento", "Rehab fisiopatologico", "Rehab muscoloscheletrico", "SVL integrato"]},
+  fs: {"anni": true, "nome": "Responsabile Fitness & Sport", "durata": "circa 12 weekend, in 18 mesi al massimo", "listino": "4.400 €", "prezzo": "2.800 €", "risp": "1.600 € in meno", "moduli": ["Leadership e comunicazione", "Vendita emotiva", "Educazione finanziaria", "Modelli cognitivi 2.0", "Didattica generale 2.0", "Profilazione 2.0", "Metodi e variabili 2.0", "Programmazione 2.0", "Group training", "SVL attività quotidiana", "SVL stress system", "Mismatch 2.0", "Marketing 1.0", "Corso collaboratore", "Corso responsabile", "Gestione delle risorse umane", "Profilazione 3.0", "Modello di sintesi sportivo", "Programmazione 3.0", "Metodi e variabili 3.0", "Biomeccanica dell'allenamento", "SVL integrato"]},
+  rehab: {"anni": true, "nome": "Responsabile Rehab", "durata": "circa 12 weekend, in 18 mesi al massimo", "listino": "4.400 €", "prezzo": "2.800 €", "risp": "1.600 € in meno", "moduli": ["Leadership e comunicazione", "Vendita emotiva", "Educazione finanziaria", "Modelli cognitivi 2.0", "Didattica generale 2.0", "Profilazione 2.0", "Metodi e variabili 2.0", "Programmazione 2.0", "Group training", "SVL attività quotidiana", "SVL stress system", "Mismatch 2.0", "Marketing 1.0", "Corso collaboratore", "Corso responsabile", "Gestione delle risorse umane", "Programmazione 3.0", "Metodi e variabili 3.0", "Biomeccanica dell'allenamento", "Rehab fisiopatologico", "Rehab muscoloscheletrico", "SVL integrato"]},
   fm: {"nome": "Fitness Manager", "durata": "13 weekend in 12 mesi", "listino": "7.800 €", "prezzo": "5.000 €", "risp": "2.800 € in meno", "moduli": ["Modelli cognitivi 2.0", "Modelli cognitivi 3.0", "Riprogrammazione cognitiva", "Progettazione di impresa", "Organizzazione di impresa", "Marketing & Sales", "Piano economico analitico", "Piano economico generale", "Customer care", "Customer journey", "Culture deck aziendale", "Recruiting del personale", "Gestione e sviluppo delle risorse", "Marketing 1.0", "Marketing aziendale", "Pianificazione di crescita", "Sistema aziendale integrato", "Leadership e comunicazione", "Time management dell'imprenditore", "Delega e automazione AI", "Corso collaboratore", "Corso responsabile", "Vendita emotiva", "SVL attività quotidiana", "SVL stress system", "CRM e KPI in azienda"]}
 };
 const $ = id => document.getElementById(id);
@@ -233,7 +241,8 @@ function scegli(x) {
   $("s-prezzo").textContent = p.prezzo;
   $("s-risp").textContent = p.risp;
   $("s-dopo").textContent = "con l'acconto dopo lunedì 21 alle 16:00: " + p.listino + " + IVA";
-  $("s-moduli").innerHTML = p.moduli.map(m => `<li>${esc(m)}</li>`).join("");
+  $("s-moduli").innerHTML = p.moduli.map(m => `<li${p.anni ? ` class="${TERZO.has(m) ? "a3" : "a2"}"` : ""}>${esc(m)}</li>`).join("");
+  $("s-legenda").style.display = p.anni ? "" : "none";
   causale();
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => scegli(t.dataset.k)));
