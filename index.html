@@ -90,8 +90,10 @@ section.passo { padding: 38px 0 0; scroll-margin-top: 6px; }
 .a2 { --y: #7a5af8; --yr: 122, 90, 248; }
 .a3 { --y: #ee6a2c; --yr: 238, 106, 44; }
 .a1 { --y: #e5484d; --yr: 229, 72, 77; }
-.moduli li.a1, .moduli li.a2, .moduli li.a3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 10px 12px; border: 1px solid rgba(var(--yr), .28); border-radius: 12px; background-image: linear-gradient(90deg, rgba(var(--yr), .17), rgba(var(--yr), .04)); }
-.moduli li.a1::before, .moduli li.a2::before, .moduli li.a3::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--y); }
+.a4 { --y: #2f7cf6; --yr: 47, 124, 246; }
+.a5 { --y: #d9a100; --yr: 235, 178, 13; }
+.moduli li.a1, .moduli li.a2, .moduli li.a3, .moduli li.a4, .moduli li.a5 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 10px 12px; border: 1px solid rgba(var(--yr), .28); border-radius: 12px; background-image: linear-gradient(90deg, rgba(var(--yr), .17), rgba(var(--yr), .04)); }
+.moduli li.a1::before, .moduli li.a2::before, .moduli li.a3::before, .moduli li.a4::before, .moduli li.a5::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--y); }
 .moduli li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; line-height: 1.3; }
 
 /* acconto */
@@ -243,9 +245,12 @@ function scegli(x) {
   $("s-risp").textContent = p.risp;
   $("s-dopo").textContent = "con l'acconto dopo lunedì 21 alle 16:00: " + p.listino + " + IVA";
   const COMUNI = new Set([...P.fs.moduli, ...P.rehab.moduli]);
-  const cl = m => p.anni ? (TERZO.has(m) ? "a3" : "a2") : (COMUNI.has(m) ? "a1" : "");
-  $("s-moduli").innerHTML = p.moduli.map(m => `<li${cl(m) ? ` class="${cl(m)}"` : ""}>${esc(m)}</li>`).join("");
-  $("s-legenda").innerHTML = p.anni ? '<span class="a2">Secondo anno</span><span class="a3">Terzo anno</span>' : '<span class="a1">In comune con le specializzazioni tecniche</span>';
+  const ORO = new Set(["Modelli cognitivi 3.0", "Riprogrammazione cognitiva"]);
+  const cl = m => p.anni ? (TERZO.has(m) ? "a3" : "a2") : (ORO.has(m) ? "a5" : COMUNI.has(m) ? "a1" : "a4");
+  const rango = { a1: 0, a4: 1, a5: 2 };
+  const elenco = p.anni ? p.moduli : [...p.moduli].sort((x, y) => rango[cl(x)] - rango[cl(y)]);
+  $("s-moduli").innerHTML = elenco.map(m => `<li class="${cl(m)}">${esc(m)}</li>`).join("");
+  $("s-legenda").innerHTML = p.anni ? '<span class="a2">Secondo anno</span><span class="a3">Terzo anno</span>' : '<span class="a1">In comune con i tecnici</span><span class="a4">Solo Fitness Manager</span><span class="a5">Esclusivi</span>';
   causale();
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => scegli(t.dataset.k)));
