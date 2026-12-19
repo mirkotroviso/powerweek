@@ -98,8 +98,8 @@ footer { text-align: center; font-size: 12px; color: var(--muted); padding: 30px
     <div class="card">
       <label class="campo" for="nome">Come ti chiami<small>facoltativo, ma mi aiuta a risponderti</small></label>
       <input id="nome" type="text" autocomplete="name" placeholder="Mario Rossi">
-      <label class="campo" for="casa">Cosa ti porti a casa<small>anche una riga sola</small></label>
-      <textarea id="casa" placeholder="La cosa che applicherai da lunedì"></textarea>
+      <label class="campo" for="casa">Lascia la tua recensione sul livello Riser e su PowerUp<small>anche una riga sola</small></label>
+      <textarea id="casa" placeholder="Scrivi qui cosa ne pensi"></textarea>
       <label class="campo" style="margin-top:14px">Posso pubblicarlo col tuo nome?</label>
       <div class="sino">
         <button type="button" data-v="sì" aria-pressed="false">Sì</button>
@@ -125,9 +125,9 @@ footer { text-align: center; font-size: 12px; color: var(--muted); padding: 30px
 <script>
 const GRUPPI = [
   { id: "b-formatori", n: 1, titolo: "I formatori", testo: "come ti sei trovato con ognuno", chiave: "FORMATORI",
-    voci: [["Mirko Troviso", "", true], ["Giovanni Sicari", "", true], ["Adriano Iacobucci", "", true]] },
+    voci: [["Mirko Troviso", "", true], ["Giovanni Sicari", "", true], ["Adriano Iacobucci", "", true], ["Maira Di Vagno", "", true]] },
   { id: "b-contenuti", n: 2, titolo: "I contenuti", testo: "quanto ti è servito ogni argomento", chiave: "CONTENUTI",
-    voci: [["PowerSkills e mindset", "Mindset Quantico, Business Time Management"], ["Profilazione"], ["Metodologia dell'allenamento", "Metodi e variabili 1.0"], ["Didattica generale e stile di vita"]] },
+    voci: [["PowerSkills e mindset"], ["Profilazione"], ["Metodologia dell'allenamento"], ["Didattica generale e stile di vita"]] },
   { id: "b-qualita", n: 3, titolo: "La qualità", testo: "online e in presenza", chiave: "QUALITÀ",
     voci: [["Online", "i corsi su PowerUp Academy"], ["In presenza", "Roma: sala, organizzazione, accoglienza"]] },
 ];
@@ -191,7 +191,7 @@ function messaggio() {
     t += "\n" + g.chiave + "\n";
     g.voci.forEach(([nome]) => { const v = voti[g.chiave + "|" + nome]; t += nome + ": " + (v === NA ? "non ancora ascoltato" : v ? v + "/5" : "-") + "\n"; });
   });
-  if (casa) t += "\nMi porto a casa: " + casa + "\n";
+  if (casa) t += "\nRecensione Riser e PowerUp: " + casa + "\n";
   if (pubblica) t += "\nPubblicalo col mio nome: " + pubblica + "\n";
   return t.trim();
 }
