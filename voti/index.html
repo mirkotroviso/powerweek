@@ -66,6 +66,25 @@ input:focus, textarea:focus { border-color: var(--azzurro); box-shadow: 0 0 0 4p
 .valore { display: grid; gap: 8px; margin-bottom: 4px; }
 .valore button { min-height: 54px; border-radius: 15px; border: 1.5px solid #f3c4c0; background: #fff; color: var(--text); font: 600 17px var(--fb); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .valore button[aria-pressed="true"] { background: #d92d20; border-color: #d92d20; color: #fff; }
+textarea#casa { border: 2px solid #fff9d0; animation: neonbox 3s ease-in-out infinite; }
+@keyframes neonbox {
+  0%, 38%, 100% { border-color: #fff9d0; box-shadow: 0 0 6px #fff9c4, 0 0 18px #ffe14f, 0 0 34px #ffd400, 0 0 56px rgba(255,212,0,.7); }
+  62%, 78% { border-color: #e9c530; box-shadow: 0 0 2px rgba(255,212,0,.5), 0 0 8px rgba(255,212,0,.3); }
+}
+textarea#casa:focus { animation: none; border-color: #fff9d0; box-shadow: 0 0 6px #fff9c4, 0 0 18px #ffe14f, 0 0 34px #ffd400, 0 0 56px rgba(255,212,0,.7); }
+.media { display: none; margin-top: 30px; text-align: center; padding: 22px 16px 20px; border-radius: 24px; background: var(--navy); color: #fff; }
+.media.on { display: block; animation: sale .5s ease-out; }
+@keyframes sale { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.media small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9fdfff; }
+.media .num { font-family: var(--fd); font-size: 64px; line-height: 1.05; margin: 6px 0 4px; color: var(--oro); }
+.media .num span { font-size: 24px; color: #cfe2f8; }
+.media .riga { position: relative; display: inline-block; line-height: 0; }
+.media .riga div { display: flex; gap: 4px; }
+.media .riga svg { width: 34px; height: 34px; fill: rgba(255,255,255,.22); }
+.media .riga .pieno { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; width: 0; }
+.media .riga .pieno div { width: max-content; }
+.media .riga .pieno svg { fill: #f2b705; }
+.media p { margin-top: 10px; font-size: 15px; color: #cfe2f8; }
 .sino { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; }
 .sino button { min-height: 54px; border-radius: 15px; border: 1.5px solid var(--line); background: #fff; color: var(--text); font: 600 17px var(--fb); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .sino button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
@@ -119,6 +138,12 @@ footer { text-align: center; font-size: 12px; color: var(--muted); padding: 30px
         <button type="button" data-v="no" aria-pressed="false">No</button>
       </div>
     </div>
+  </section>
+  <section class="media" id="media" aria-live="polite">
+    <small>La media dei tuoi voti</small>
+    <div class="num"><b id="media-n">0</b><span> / 5</span></div>
+    <div class="riga"><div id="media-vuote"></div><span class="pieno" id="media-pieno"><div id="media-stelle"></div></span></div>
+    <p>grazie, mi serve davvero</p>
   </section>
 </main>
 
@@ -222,10 +247,22 @@ function messaggio() {
   if (pubblica) t += "\nPubblicalo col mio nome: " + pubblica + "\n";
   return t.trim();
 }
+function media() {
+  const num = Object.values(voti).filter(v => typeof v === "number");
+  const fine = Object.keys(voti).length === TOT && num.length > 0;
+  $("media").classList.toggle("on", fine);
+  if (!fine) return "";
+  const m = num.reduce((s, v) => s + v, 0) / num.length;
+  $("media-n").textContent = m.toFixed(1).replace(".", ",");
+  $("media-vuote").innerHTML = $("media-stelle").innerHTML = STELLA.repeat(5);
+  $("media-pieno").style.width = (m / 5 * 100) + "%";
+  return m.toFixed(1).replace(".", ",");
+}
 function aggiorna() {
   const n = Object.keys(voti).length;
   $("barra").style.width = (n / TOT * 100) + "%";
-  $("conta").textContent = n === 0 ? "tocca le stelle, sono " + TOT + " voti" : n < TOT ? n + " su " + TOT + " votati" : "fatto, hai votato tutto";
+  const m = media();
+  $("conta").textContent = n === 0 ? "tocca le stelle, sono " + TOT + " voti" : n < TOT ? n + " su " + TOT + " votati" : "fatto, hai votato tutto" + (m ? ", media " + m : "");
   $("invia").classList.toggle("spento", n === 0);
   $("invia").href = n === 0 ? "#" : "https://wa.me/393478696490?text=" + encodeURIComponent(messaggio());
 }
