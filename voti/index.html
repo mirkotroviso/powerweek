@@ -50,6 +50,8 @@ h1 em { font-style: normal; color: var(--oro); }
 .stella.pop svg { transform: scale(1.25); }
 .stella:focus-visible { outline: 3px solid var(--azzurro); outline-offset: 2px; }
 .scala { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.salta { margin-top: 10px; min-height: 44px; padding: 8px 16px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; color: var(--muted); font: 600 15px var(--fb); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.salta[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: #fff; }
 .voce .dato { float: right; font-family: var(--fd); font-size: 19px; color: var(--verde); min-width: 34px; text-align: right; }
 
 label.campo { display: block; font-weight: 600; margin: 16px 0 7px; }
@@ -123,9 +125,9 @@ footer { text-align: center; font-size: 12px; color: var(--muted); padding: 30px
 <script>
 const GRUPPI = [
   { id: "b-formatori", n: 1, titolo: "I formatori", testo: "come ti sei trovato con ognuno", chiave: "FORMATORI",
-    voci: [["Mirko Troviso"], ["Giovanni Sicari"], ["Adriano Iacobucci"]] },
+    voci: [["Mirko Troviso", "", true], ["Giovanni Sicari", "", true], ["Adriano Iacobucci", "", true]] },
   { id: "b-contenuti", n: 2, titolo: "I contenuti", testo: "quanto ti è servito ogni argomento", chiave: "CONTENUTI",
-    voci: [["PowerSkills Mindset Quantico"], ["Profilazione 1.0"], ["Metodi e variabili 1.0"], ["PowerSkills Business Time Management"]] },
+    voci: [["PowerSkills e mindset", "Mindset Quantico, Business Time Management"], ["Profilazione"], ["Metodologia dell'allenamento", "Metodi e variabili 1.0"], ["Didattica generale e stile di vita"]] },
   { id: "b-qualita", n: 3, titolo: "La qualità", testo: "online e in presenza", chiave: "QUALITÀ",
     voci: [["Online", "i corsi su PowerUp Academy"], ["In presenza", "Roma: sala, organizzazione, accoglienza"]] },
 ];
@@ -134,21 +136,23 @@ const NOMI = ["pessimo", "così così", "sufficiente", "bene", "ottimo"];
 const voti = {};
 const $ = id => document.getElementById(id);
 const TOT = GRUPPI.reduce((s, g) => s + g.voci.length, 0);
+const NA = "n";
 
 GRUPPI.forEach(g => {
   const sez = $(g.id);
   sez.innerHTML = `<h2><i>${g.n}</i>${g.titolo}</h2><p>${g.testo}</p><div class="card"></div>`;
   const card = sez.querySelector(".card");
-  g.voci.forEach(([nome, sotto]) => {
+  g.voci.forEach(([nome, sotto, saltabile]) => {
     const k = g.chiave + "|" + nome;
     const v = document.createElement("div");
     v.className = "voce";
     v.innerHTML = `<div class="nome"><span class="dato" aria-live="polite"></span>${nome}${sotto ? `<small>${sotto}</small>` : ""}</div>
       <div class="stelle" role="radiogroup" aria-label="Voto per ${nome}">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="stella" role="radio" aria-checked="false" aria-label="${i} su 5, ${NOMI[i - 1]}" data-i="${i}">${STELLA}</button>`).join("")}</div>
-      <div class="scala"><span>1 pessimo</span><span>5 ottimo</span></div>`;
+      <div class="scala"><span>1 pessimo</span><span>5 ottimo</span></div>${saltabile ? '<button type="button" class="salta" aria-pressed="false">Non l\'ho ancora ascoltato</button>' : ""}`;
     v.querySelectorAll(".stella").forEach(b => b.addEventListener("click", () => {
       const i = +b.dataset.i;
       voti[k] = i;
+      if (saltabile) v.querySelector(".salta").setAttribute("aria-pressed", "false");
       v.querySelectorAll(".stella").forEach(s => {
         const on = +s.dataset.i <= i;
         s.classList.toggle("on", on);
@@ -159,6 +163,13 @@ GRUPPI.forEach(g => {
       aggiorna();
       if (navigator.vibrate) navigator.vibrate(8);
     }));
+    if (saltabile) v.querySelector(".salta").addEventListener("click", e => {
+      const b = e.currentTarget, on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on);
+      v.querySelectorAll(".stella").forEach(s => { s.classList.remove("on"); s.setAttribute("aria-checked", "false"); });
+      if (on) { voti[k] = NA; v.querySelector(".dato").textContent = "—"; } else { delete voti[k]; v.querySelector(".dato").textContent = ""; }
+      aggiorna();
+    });
     card.appendChild(v);
   });
 });
@@ -178,7 +189,7 @@ function messaggio() {
   if (nome) t += "\nNome: " + nome + "\n";
   GRUPPI.forEach(g => {
     t += "\n" + g.chiave + "\n";
-    g.voci.forEach(([nome]) => { const v = voti[g.chiave + "|" + nome]; t += nome + ": " + (v ? v + "/5" : "-") + "\n"; });
+    g.voci.forEach(([nome]) => { const v = voti[g.chiave + "|" + nome]; t += nome + ": " + (v === NA ? "non ancora ascoltato" : v ? v + "/5" : "-") + "\n"; });
   });
   if (casa) t += "\nMi porto a casa: " + casa + "\n";
   if (pubblica) t += "\nPubblicalo col mio nome: " + pubblica + "\n";
